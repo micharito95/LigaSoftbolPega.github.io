@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas de Softbol</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Estilos generales para el cuerpo de la página */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e9f0f7;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        /* Estilo del encabezado superior */
+        .header {
+            background-color: #1a4f7f;
+            color: white;
+            text-align: center;
+            padding: 25px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+        }
+        
+        .header-title {
+            margin: 0;
+            font-size: 2.5em;
+            line-height: 1.2;
+        }
+        
+        .header-title p {
+            margin: 0;
+        }
+
+        /* Estilo del contenedor principal */
+        .container {
+            display: flex; /* Usamos flexbox para el layout del menú y el contenido */
+            max-width: 1200px;
+            margin: 30px auto;
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        /* Estilo para el nuevo menú de grupos */
+        .group-menu {
+            width: 250px;
+            padding-right: 25px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .group-menu h3 {
+            margin-top: 0;
+            color: #1a4f7f;
+        }
+
+        .group-menu ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .group-menu li {
+            margin-bottom: 5px;
+        }
+
+        .group-link {
+            display: block;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #555;
+            background-color: #f5f7f9;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+        .group-link:hover {
+            background-color: #e0e6e9;
+            color: #333;
+        }
+
+        .group-link.active {
+            background-color: #dbe4ea;
+            color: #1a4f7f;
+            font-weight: bold;
+        }
+
+        /* Estilo del área de contenido principal */
+        .main-content {
+            flex-grow: 1; /* El contenido ocupará el espacio restante */
+            padding-left: 25px;
+        }
+
+        /* Estilo para los botones de las pestañas */
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #ddd;
+        }
+
+        .tab-button {
+            background-color: #ffffff;
+            border: none;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            flex-grow: 1;
+            color: #555;
+            text-align: center;
+        }
+
+        .tab-button:hover {
+            background-color: #f5f5f5;
+        }
+
+        .tab-button.active {
+            background-color: #ecf0f1;
+            border-bottom: 3px solid #3498db;
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        /* Estilo para la referencia especial del líder del grupo */
+        .group-leader-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f9f9f9;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .group-leader-section:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Contenedor del ícono */
+        .leader-icon {
+            margin-right: 15px;
+            width: 40px;
+            height: 40px;
+        }
+
+        /* Estilos para el título y el nombre del líder */
+        .leader-title-container {
+            display: flex;
+            align-items: center;
+            margin-right: 20px;
+        }
+
+        .leader-title-container h3 {
+            margin: 0;
+            color: #1a4f7f;
+            font-size: 20px;
+        }
+
+        .leader-info {
+            display: flex;
+            align-items: center;
+            /* Alineación para empates */
+            margin: 0 10px;
+            text-align: center;
+            flex-direction: column;
+        }
+
+        .leader-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-bottom: 5px;
+            background-color: #e0e6e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .leader-team-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .tied-message {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a4f7f;
+        }
+        
+        .tied-message-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Estilos para los indicadores de posición */
+        .position-indicator {
+            font-size: 12px;
+            margin-left: 5px;
+            font-weight: bold;
+            vertical-align: super;
+            display: inline-block; /* Para asegurar el posicionamiento */
+            width: 45px; /* Ancho fijo para evitar saltos de diseño */
+            text-align: left;
+        }
+
+        .up {
+            color: #28a745; /* Verde para subir */
+        }
+
+        .down {
+            color: #dc3545; /* Rojo para bajar */
+        }
+
+        .same {
+            color: #6c757d; /* Gris para sin cambios */
+        }
+
+        /* Oculta las pestañas que no están activas */
+        .tab-content {
+            display: none;
+            padding: 20px 0;
+        }
+
+        /* Muestra la pestaña activa */
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Estilo para las tablas de datos */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        
+        /* Estilo para la celda de la tabla que contiene el equipo y el logo */
+        .data-table td.team-cell {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Estilo del logo del equipo dentro de la tabla */
+        .team-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 15px;
+            background-color: #e0e6e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #555;
+            object-fit: cover;
+        }
+
+        .data-table th, .data-table td {
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            text-align: left;
+        }
+        
+        /* Ajuste de padding para las celdas de la tabla */
+        .data-table th, .data-table td {
+            padding: 15px;
+        }
+
+        .data-table thead th {
+            background-color: #3498db;
+            color: white;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f8f8f8;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #e9eef2;
+            transition: background-color 0.2s ease;
+        }
+
+        /* Estilo para las listas de líderes */
+        .leader-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .leader-list li {
+            background-color: #ecf0f1;
+            padding: 18px 20px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: background-color 0.2s ease;
+        }
+
+        .leader-list li:hover {
+            background-color: #e0e6e9;
+            cursor: pointer;
+        }
+
+        /* Estilo para los resultados */
+        .results-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        .results-list li {
+            background-color: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 5px solid #3498db;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+        
+        /* Estilos para el nuevo menú de resultados */
+        #results-select-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        #results-select-container label {
+            font-weight: bold;
+            color: #1a4f7f;
+        }
+        
+        #team-select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        #team-select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        /* Estilos para los nuevos formularios */
+        .forms-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            margin-bottom: 20px;
+        }
+        
+        .form-section {
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .forms-container h4 {
+            margin-top: 0;
+            color: #1a4f7f;
+        }
+        
+        .forms-container form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .forms-container input[type="text"], .forms-container select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .forms-container input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        .forms-container button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+        }
+        
+        .forms-container button:hover {
+            background-color: #2980b9;
+        }
+        
+        .forms-container button.delete {
+            background-color: #e74c3c;
+        }
+        
+        .forms-container button.delete:hover {
+            background-color: #c0392b;
+        }
+        
+        .forms-container button.rename {
+            background-color: #2ecc71;
+        }
+        
+        .forms-container button.rename:hover {
+            background-color: #27ae60;
+        }
+        
+        .notification-message {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Estilos para el modal de contraseña */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none; /* Oculto por defecto */
+        }
+        
+        .modal-content {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .modal-content h4 {
+            margin-top: 0;
+            color: #1a4f7f;
+        }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin: 15px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .modal-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        #modal-ok-button {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        #modal-cancel-button {
+            background-color: #ecf0f1;
+            color: #333;
+        }
+        
+        #modal-message {
+            color: #dc3545;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1 class="header-title">
+            <p>Liga Softbol</p>
+            <p>Romeros League's</p>
+        </h1>
+    </header>
+
+    <main class="container">
+        <!-- Submenú de grupos -->
+        <aside class="group-menu">
+            <h3>Grupos</h3>
+            <ul>
+                <li><a href="#" class="group-link active" data-group="Grupo A-" onclick="loadGroupData(this)">Grupo A-</a></li>
+                <li><a href="#" class="group-link" data-group="Grupo A+" onclick="loadGroupData(this)">Grupo A+</a></li>
+                <li><a href="#" class="group-link" data-group="Grupo B" onclick="loadGroupData(this)">Grupo B</a></li>
+                <li><a href="#" class="group-link" data-group="Grupo C" onclick="loadGroupData(this)">Grupo C</a></li>
+                <li><a href="#" class="group-link" data-group="Grupo F.D.S" onclick="loadGroupData(this)">Grupo F.D.S</a></li>
+                <li><a href="#" class="group-link" data-group="Grupo Femenil A" onclick="loadGroupData(this)">Grupo Femenil A</a></li>
+                <li><a href="#" class="group-link" data-group="Grupo Femenil B" onclick="loadGroupData(this)">Grupo Femenil B</a></li>
+            </ul>
+        </aside>
+
+        <!-- Contenedor del contenido principal -->
+        <div class="main-content">
+            <div class="tabs">
+                <!-- El botón de Resultados ahora se llama Administración -->
+                <button class="tab-button" onclick="showPasswordModal()">Administración</button>
+                <button class="tab-button active" onclick="showTab('standing')">Tabla General</button>
+                <button class="tab-button" onclick="showTab('results')">Resultados</button>
+                <button class="tab-button" onclick="showTab('avg-leaders')">Líderes AVG</button>
+                <button class="tab-button" onclick="showTab('hr-leaders')">Líderes HR</button>
+                <button class="tab-button" onclick="showTab('pitching-leaders')">Líderes de Pitcheo</button>
+            </div>
+
+            <!-- Espacio para el líder o líderes del grupo -->
+            <div id="group-leader-section" class="group-leader-section">
+                <!-- El contenido se generará con JavaScript -->
+            </div>
+            
+            <!-- Contenedor de formularios para añadir equipos y resultados -->
+            <div id="forms-container" class="forms-container" style="display:none;">
+                 <!-- Los formularios se generarán con JavaScript solo en la pestaña de resultados (admin) -->
+            </div>
+
+            <!-- Contenido de las estadísticas, que se actualizará dinámicamente -->
+            <div id="stats-container">
+                <!-- El contenido se generará aquí con JavaScript -->
+            </div>
+        </div>
+    </main>
+    
+    <!-- Modal para la contraseña -->
+    <div id="password-modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <h4>Ingresar Contraseña</h4>
+            <p>Se requiere una contraseña para ver los resultados.</p>
+            <input type="password" id="password-input">
+            <div id="modal-message"></div>
+            <div class="modal-buttons">
+                <button id="modal-ok-button">Aceptar</button>
+                <button id="modal-cancel-button">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === CONFIGURACIÓN DE SEGURIDAD ===
+        // CAMBIA ESTA CONTRASEÑA POR UNA TUYA
+        const adminPassword = "admin123";
+        let authenticated = false;
+        // ==================================
+
+        // Objeto que contiene los datos de cada grupo
+        const allGroupData = {
+            "Grupo A-": {
+                standing: [
+                    { equipo: "CARCAS", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "C" },
+                    { equipo: "FIASA", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "F" },
+                    { equipo: "SAYAINS", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "S" },
+                    { equipo: "GYSER H2O", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "G" },
+                    { equipo: "COMPADRIZA", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "C" },
+                    { equipo: "CALIENTABANCAS", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "C" },
+                    { equipo: "CONECTA SOL-MER", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "C" },
+                    { equipo: "MIAMI LA JOLLA", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "M" },
+                    { equipo: "DEPORTIVO SOTO JR", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "D" },
+                ],
+                previousStanding: [],
+                results: [], // Array de resultados vacío para Grupo A-
+                avgLeaders: [
+                    { name: "Jugador 1", value: ".550" },
+                    { name: "Jugador 2", value: ".525" },
+                    { name: "Jugador 3", value: ".510" },
+                ],
+                hrLeaders: [
+                    { name: "Jugador 1", value: "12 HR" },
+                    { name: "Jugador 2", value: "12 HR" },
+                    { name: "Jugador 3", value: "10 HR" },
+                ],
+                pitchingLeaders: [
+                    { name: "Lanzador 1", value: "8 Juegos Ganados" },
+                    { name: "Lanzador 2", value: "8 Juegos Ganados" },
+                    { name: "Lanzador 3", value: "8 Juegos Ganados" },
+                ],
+            },
+            "Grupo A+": {
+                standing: [
+                    { equipo: "Lobos", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "L" },
+                    { equipo: "Leones", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "L" },
+                    { equipo: "Jaguares", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "J" },
+                ],
+                previousStanding: [],
+                results: [],
+                avgLeaders: [
+                    { name: "Jugador A", value: ".600" },
+                    { name: "Jugador B", value: ".580" },
+                    { name: "Jugador C", value: ".550" },
+                ],
+                hrLeaders: [
+                    { name: "Jugador A", value: "15 HR" },
+                    { name: "Jugador B", value: "13 HR" },
+                    { name: "Jugador C", value: "11 HR" },
+                ],
+                pitchingLeaders: [
+                    { name: "Lanzador A", value: "9 Juegos Ganados" },
+                    { name: "Lanzador B", value: "8 Juegos Ganados" },
+                    { name: "Lanzador C", value: "7 Juegos Ganados" },
+                ],
+            },
+            "Grupo B": {
+                standing: [
+                    { equipo: "Panteras", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "P" },
+                    { equipo: "Raptors", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "R" },
+                    { equipo: "Linces", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "L" },
+                ],
+                previousStanding: [],
+                results: [],
+                avgLeaders: [
+                    { name: "Bateador 1", value: ".450" },
+                    { name: "Bateador 2", value: ".430" },
+                    { name: "Bateador 3", value: ".410" },
+                ],
+                hrLeaders: [
+                    { name: "Bateador 1", value: "8 HR" },
+                    { name: "Bateador 2", value: "7 HR" },
+                    { name: "Bateador 3", value: "6 HR" },
+                ],
+                pitchingLeaders: [
+                    { name: "Pitcher 1", value: "10 Juegos Ganados" },
+                    { name: "Pitcher 2", value: "8 Juegos Ganados" },
+                    { name: "Pitcher 3", value: "6 Juegos Ganados" },
+                ],
+            },
+            "Grupo C": {
+                standing: [
+                    { equipo: "Tiburones", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "T" },
+                    { equipo: "Orcas", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "O" },
+                    { equipo: "Delfines", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "D" },
+                ],
+                previousStanding: [],
+                results: [],
+                avgLeaders: [
+                    { name: "Bateador X", value: ".500" },
+                    { name: "Bateador Y", value: ".490" },
+                    { name: "Bateador Z", value: ".480" },
+                ],
+                hrLeaders: [
+                    { name: "Bateador X", value: "11 HR" },
+                    { name: "Bateador Y", value: "10 HR" },
+                    { name: "Bateador Z", value: "9 HR" },
+                ],
+                pitchingLeaders: [
+                    { name: "Pitcher X", value: "7 Juegos Ganados" },
+                    { name: "Pitcher Y", value: "6 Juegos Ganados" },
+                    { name: "Pitcher Z", value: "5 Juegos Ganados" },
+                ],
+            },
+            "Grupo F.D.S": {
+                standing: [
+                    { equipo: "Gladiadores", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "G" },
+                    { equipo: "Espartanos", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "E" },
+                    { equipo: "Centuriones", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "C" },
+                ],
+                previousStanding: [],
+                results: [],
+                avgLeaders: [
+                    { name: "Campeón A", value: ".620" },
+                    { name: "Campeón B", value: ".605" },
+                    { name: "Campeón C", value: ".590" },
+                ],
+                hrLeaders: [
+                    { name: "Campeón A", value: "18 HR" },
+                    { name: "Campeón B", value: "16 HR" },
+                    { name: "Campeón C", value: "15 HR" },
+                ],
+                pitchingLeaders: [
+                    { name: "Estrella 1", value: "12 Juegos Ganados" },
+                    { name: "Estrella 2", value: "10 Juegos Ganados" },
+                    { name: "Estrella 3", value: "8 Juegos Ganados" },
+                ],
+            },
+            "Grupo Femenil A": {
+                standing: [
+                    { equipo: "Reinas", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "R" },
+                    { equipo: "Princesas", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "P" },
+                    { equipo: "Damas", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "D" },
+                ],
+                previousStanding: [],
+                results: [],
+                avgLeaders: [
+                    { name: "Jugadora W", value: ".480" },
+                    { name: "Jugadora X", value: ".460" },
+                    { name: "Jugadora Y", value: ".450" },
+                ],
+                hrLeaders: [
+                    { name: "Jugadora W", value: "7 HR" },
+                    { name: "Jugadora X", value: "6 HR" },
+                    { name: "Jugadora Y", value: "5 HR" },
+                ],
+                pitchingLeaders: [
+                    { name: "Lanzadora A", value: "9 Juegos Ganados" },
+                    { name: "Lanzadora B", value: "7 Juegos Ganados" },
+                    { name: "Lanzadora C", value: "5 Juegos Ganados" },
+                ],
+            },
+            "Grupo Femenil B": {
+                standing: [
+                    { equipo: "Valkirias", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "V" },
+                    { equipo: "Amazonas", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "A" },
+                    { equipo: "Guerreras", ganados: 0, empatados: 0, perdidos: 0, carrerasFavor: 0, carrerasContra: 0, logo: "G" },
+                ],
+                previousStanding: [],
+                results: [],
+                avgLeaders: [
+                    { name: "Jugadora Z", value: ".510" },
+                    { name: "Jugadora AA", value: ".500" },
+                    { name: "Jugadora BB", value: ".490" },
+                ],
+                hrLeaders: [
+                    { name: "Jugadora Z", value: "9 HR" },
+                    { name: "Jugadora AA", value: "8 HR" },
+                    { name: "Jugadora BB", value: "8 HR" },
+                ],
+                pitchingLeaders: [
+                    { name: "Lanzadora X", value: "11 Juegos Ganados" },
+                    { name: "Lanzadora Y", value: "10 Juegos Ganados" },
+                    { name: "Lanzadora Z", value: "9 Juegos Ganados" },
+                ],
+            },
+        };
+        
+        // Objeto para almacenar las versiones históricas de los datos
+        const versionHistory = {};
+
+        // Función para guardar el estado actual de la liga
+        function saveCurrentVersion() {
+            const timestamp = new Date().toLocaleString();
+            versionHistory[timestamp] = JSON.parse(JSON.stringify(allGroupData));
+            const messageContainer = document.getElementById('save-version-message');
+            if (messageContainer) {
+                showMessage(messageContainer, `Versión guardada a las ${timestamp}.`, 'success');
+            }
+            populateRestoreSelect();
+        }
+
+        // Función para restaurar una versión guardada
+        function restoreVersion(event) {
+            event.preventDefault();
+            const selectElement = document.getElementById('restore-version-select');
+            const selectedTimestamp = selectElement.value;
+            const messageContainer = document.getElementById('restore-version-message');
+
+            if (!selectedTimestamp) {
+                showMessage(messageContainer, 'Por favor, selecciona una versión para restaurar.', 'error');
+                return;
+            }
+
+            const restoredData = versionHistory[selectedTimestamp];
+            if (restoredData) {
+                // Sobreescribe los datos actuales con la versión guardada
+                Object.assign(allGroupData, restoredData);
+                // Restablece el grupo activo al que estaba en la versión guardada
+                activeGroup = Object.keys(restoredData)[0];
+                showMessage(messageContainer, `Versión del ${selectedTimestamp} restaurada con éxito.`, 'success');
+                // Recarga la vista de la tabla general para mostrar los cambios
+                showTab('standing');
+                // Actualiza el menú del grupo activo
+                const groupLinks = document.querySelectorAll('.group-link');
+                groupLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('data-group') === activeGroup) {
+                        link.classList.add('active');
+                    }
+                });
+            } else {
+                showMessage(messageContainer, 'La versión seleccionada no se encontró.', 'error');
+            }
+        }
+
+        // Función para poblar el menú desplegable de restauración
+        function populateRestoreSelect() {
+            const selectElement = document.getElementById('restore-version-select');
+            if (!selectElement) return;
+
+            // Limpia las opciones existentes
+            selectElement.innerHTML = '';
+            
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = '-- Selecciona una versión --';
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            selectElement.appendChild(defaultOption);
+
+            const sortedTimestamps = Object.keys(versionHistory).sort((a, b) => new Date(b) - new Date(a));
+            
+            sortedTimestamps.forEach(timestamp => {
+                const option = document.createElement('option');
+                option.value = timestamp;
+                option.textContent = timestamp;
+                selectElement.appendChild(option);
+            });
+        }
+        
+        // Variable para rastrear el grupo activo
+        let activeGroup = "Grupo A-";
+
+        // Función para actualizar las estadísticas con un resultado
+        function updateStandingWithResult(groupName, resultString) {
+            const group = allGroupData[groupName];
+            if (!group) return;
+
+            // Agrega el resultado al arreglo del grupo
+            group.results.push(resultString);
+
+            // Analiza el string del resultado con una expresión regular más robusta
+            const parts = resultString.match(/(.*?) (\d+)-(\d+) (.*)/);
+            if (!parts) {
+                console.error("Formato de resultado incorrecto:", resultString);
+                return;
+            }
+
+            const equipo1 = parts[1].trim();
+            const score1 = parseInt(parts[2], 10);
+            const score2 = parseInt(parts[3], 10);
+            const equipo2 = parts[4].trim();
+
+            // Usa una comparación que no distinga entre mayúsculas y minúsculas ni acentos
+            const team1 = group.standing.find(t => t.equipo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === equipo1.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+            const team2 = group.standing.find(t => t.equipo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === equipo2.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+
+
+            if (team1 && team2) {
+                // Actualiza las carreras a favor y en contra
+                team1.carrerasFavor += score1;
+                team1.carrerasContra += score2;
+                team2.carrerasFavor += score2;
+                team2.carrerasContra += score1;
+
+                // Actualiza los partidos ganados, perdidos o empatados
+                if (score1 > score2) {
+                    team1.ganados++;
+                    team2.perdidos++;
+                } else if (score2 > score1) {
+                    team2.ganados++;
+                    team1.perdidos++;
+                } else {
+                    team1.empatados++;
+                    team2.empatados++;
+                }
+            } else {
+                console.error("No se encontraron uno o ambos equipos:", equipo1, equipo2);
+            }
+        }
+
+        // --- Funciones para los formularios de administración ---
+        function renderAdminForms() {
+            const formsContainer = document.getElementById('forms-container');
+            formsContainer.innerHTML = `
+                <div class="form-section">
+                    <h4>Añadir nuevo equipo</h4>
+                    <form id="add-team-form" onsubmit="addTeam(event)">
+                        <input type="text" id="new-team-name" placeholder="Nombre del equipo" required>
+                        <button type="submit">Añadir Equipo</button>
+                        <div id="add-team-message"></div>
+                    </form>
+                </div>
+                <div class="form-section">
+                    <h4>Añadir nuevo resultado</h4>
+                    <form id="add-result-form" onsubmit="addResult(event)">
+                        <div style="display:flex; gap: 10px;">
+                            <select id="team1-select" required></select>
+                            <input type="number" id="score1-input" placeholder="0" min="0" required>
+                        </div>
+                        <div style="display:flex; gap: 10px;">
+                            <select id="team2-select" required></select>
+                            <input type="number" id="score2-input" placeholder="0" min="0" required>
+                        </div>
+                        <button type="submit">Añadir Resultado</button>
+                        <div id="add-result-message"></div>
+                    </form>
+                </div>
+                <div class="form-section">
+                    <h4>Eliminar equipo</h4>
+                    <form id="delete-team-form" onsubmit="deleteTeam(event)">
+                        <select id="delete-team-select" required></select>
+                        <button type="submit" class="delete">Eliminar Equipo</button>
+                        <div id="delete-team-message"></div>
+                    </form>
+                </div>
+                <div class="form-section">
+                    <h4>Cambiar nombre</h4>
+                    <form id="rename-team-form" onsubmit="renameTeam(event)">
+                        <select id="rename-team-select" required></select>
+                        <input type="text" id="new-rename-name" placeholder="Nuevo nombre" required>
+                        <button type="submit" class="rename">Cambiar Nombre</button>
+                        <div id="rename-team-message"></div>
+                    </form>
+                </div>
+                <!-- Nuevo formulario para guardar la versión -->
+                <div class="form-section">
+                    <h4>Guardar Versión Actual</h4>
+                    <button type="button" onclick="saveCurrentVersion()">Guardar Versión</button>
+                    <div id="save-version-message"></div>
+                </div>
+                <!-- Nuevo formulario para restaurar la versión -->
+                <div class="form-section">
+                    <h4>Restaurar Versión</h4>
+                    <form id="restore-version-form" onsubmit="restoreVersion(event)">
+                        <select id="restore-version-select" required>
+                            <!-- Las opciones se poblarán con JavaScript -->
+                        </select>
+                        <button type="submit">Restaurar</button>
+                        <div id="restore-version-message"></div>
+                    </form>
+                </div>
+                <!-- Formularios para añadir líderes de bateo (AVG) -->
+                <div class="form-section">
+                    <h4>Añadir Líder AVG</h4>
+                    <form id="add-avg-form" onsubmit="addLeader('avgLeaders', event)">
+                        <input type="text" id="new-avg-name" placeholder="Nombre del jugador" required>
+                        <input type="text" id="new-avg-value" placeholder="Ej: .550" required>
+                        <button type="submit">Añadir Líder AVG</button>
+                        <div id="add-avg-message"></div>
+                    </form>
+                </div>
+                <div class="form-section">
+                    <h4>Eliminar Líder AVG</h4>
+                    <form id="delete-avg-form" onsubmit="deleteLeader('avgLeaders', event)">
+                        <select id="delete-avg-select" required></select>
+                        <button type="submit" class="delete">Eliminar Líder AVG</button>
+                        <div id="delete-avg-message"></div>
+                    </form>
+                </div>
+
+                <!-- Formularios para añadir líderes de Home Runs (HR) -->
+                <div class="form-section">
+                    <h4>Añadir Líder HR</h4>
+                    <form id="add-hr-form" onsubmit="addLeader('hrLeaders', event)">
+                        <input type="text" id="new-hr-name" placeholder="Nombre del jugador" required>
+                        <input type="text" id="new-hr-value" placeholder="Ej: 15 HR" required>
+                        <button type="submit">Añadir Líder HR</button>
+                        <div id="add-hr-message"></div>
+                    </form>
+                </div>
+                <div class="form-section">
+                    <h4>Eliminar Líder HR</h4>
+                    <form id="delete-hr-form" onsubmit="deleteLeader('hrLeaders', event)">
+                        <select id="delete-hr-select" required></select>
+                        <button type="submit" class="delete">Eliminar Líder HR</button>
+                        <div id="delete-hr-message"></div>
+                    </form>
+                </div>
+
+                <!-- Formularios para añadir líderes de pitcheo -->
+                <div class="form-section">
+                    <h4>Añadir Líder de Pitcheo</h4>
+                    <form id="add-pitching-form" onsubmit="addLeader('pitchingLeaders', event)">
+                        <input type="text" id="new-pitching-name" placeholder="Nombre del lanzador" required>
+                        <input type="text" id="new-pitching-value" placeholder="Ej: 10 Juegos G" required>
+                        <button type="submit">Añadir Líder de Pitcheo</button>
+                        <div id="add-pitching-message"></div>
+                    </form>
+                </div>
+                <div class="form-section">
+                    <h4>Eliminar Líder de Pitcheo</h4>
+                    <form id="delete-pitching-form" onsubmit="deleteLeader('pitchingLeaders', event)">
+                        <select id="delete-pitching-select" required></select>
+                        <button type="submit" class="delete">Eliminar Líder de Pitcheo</button>
+                        <div id="delete-pitching-message"></div>
+                    </form>
+                </div>
+            `;
+            renderFormSelects();
+            populateRestoreSelect();
+        }
+        
+        function renderFormSelects() {
+            const teams = allGroupData[activeGroup].standing;
+            const teamSelects = document.querySelectorAll('#team1-select, #team2-select, #delete-team-select, #rename-team-select');
+            
+            teamSelects.forEach(select => {
+                // Limpiar select
+                select.innerHTML = '';
+                
+                // Opción por defecto
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.disabled = true;
+                defaultOption.selected = true;
+                
+                if (select.id === 'team1-select') {
+                    defaultOption.textContent = 'Equipo 1';
+                } else if (select.id === 'team2-select') {
+                    defaultOption.textContent = 'Equipo 2';
+                } else if (select.id === 'delete-team-select') {
+                    defaultOption.textContent = 'Selecciona un equipo';
+                } else if (select.id === 'rename-team-select') {
+                    defaultOption.textContent = 'Selecciona un equipo';
+                }
+                
+                select.appendChild(defaultOption);
+                
+                // Rellenar con los equipos del grupo activo
+                teams.forEach(team => {
+                    const option = document.createElement('option');
+                    option.value = team.equipo;
+                    option.textContent = team.equipo;
+                    select.appendChild(option);
+                });
+            });
+
+            // Rellenar los select de líderes
+            const leaderTypes = ['avgLeaders', 'hrLeaders', 'pitchingLeaders'];
+            leaderTypes.forEach(type => {
+                const deleteSelect = document.getElementById(`delete-${type.replace('Leaders', '')}-select`);
+                if (deleteSelect) {
+                    deleteSelect.innerHTML = '';
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.disabled = true;
+                    defaultOption.selected = true;
+                    defaultOption.textContent = '-- Selecciona un líder --';
+                    deleteSelect.appendChild(defaultOption);
+
+                    allGroupData[activeGroup][type].forEach(leader => {
+                        const option = document.createElement('option');
+                        option.value = leader.name;
+                        option.textContent = leader.name;
+                        deleteSelect.appendChild(option);
+                    });
+                }
+            });
+        }
+
+        function addTeam(event) {
+            event.preventDefault();
+            const teamNameInput = document.getElementById('new-team-name');
+            const teamName = teamNameInput.value.trim();
+            const messageContainer = document.getElementById('add-team-message');
+
+            if (!teamName) {
+                showMessage(messageContainer, 'Por favor, ingresa un nombre de equipo.', 'error');
+                return;
+            }
+
+            const group = allGroupData[activeGroup];
+            const teamExists = group.standing.some(t => t.equipo.toLowerCase() === teamName.toLowerCase());
+
+            if (teamExists) {
+                showMessage(messageContainer, 'Este equipo ya existe en el grupo.', 'error');
+                return;
+            }
+
+            const newTeam = {
+                equipo: teamName,
+                ganados: 0,
+                empatados: 0,
+                perdidos: 0,
+                carrerasFavor: 0,
+                carrerasContra: 0,
+                logo: teamName.charAt(0).toUpperCase()
+            };
+
+            group.standing.push(newTeam);
+            showMessage(messageContainer, `Equipo "${teamName}" agregado con éxito.`, 'success');
+            teamNameInput.value = '';
+            
+            // Re-renderiza la tabla y los selects
+            showTab('standing');
+            renderFormSelects();
+        }
+
+        function addResult(event) {
+            event.preventDefault();
+            const team1Select = document.getElementById('team1-select');
+            const team2Select = document.getElementById('team2-select');
+            const score1Input = document.getElementById('score1-input');
+            const score2Input = document.getElementById('score2-input');
+            const messageContainer = document.getElementById('add-result-message');
+
+            const team1 = team1Select.value;
+            const team2 = team2Select.value;
+            const score1 = parseInt(score1Input.value, 10);
+            const score2 = parseInt(score2Input.value, 10);
+
+            if (!team1 || !team2 || isNaN(score1) || isNaN(score2) || team1 === team2) {
+                showMessage(messageContainer, 'Por favor, completa todos los campos correctamente y selecciona equipos diferentes.', 'error');
+                return;
+            }
+
+            const resultString = `${team1} ${score1}-${score2} ${team2}`;
+            updateStandingWithResult(activeGroup, resultString);
+            showMessage(messageContainer, `Resultado "${resultString}" agregado con éxito.`, 'success');
+            score1Input.value = '';
+            score2Input.value = '';
+
+            // Re-renderiza las pestañas activas para reflejar los cambios
+            showTab('standing');
+        }
+        
+        function deleteTeam(event) {
+            event.preventDefault();
+            const deleteTeamSelect = document.getElementById('delete-team-select');
+            const teamToDelete = deleteTeamSelect.value;
+            const messageContainer = document.getElementById('delete-team-message');
+            
+            if (!teamToDelete) {
+                showMessage(messageContainer, 'Por favor, selecciona un equipo para eliminar.', 'error');
+                return;
+            }
+            
+            const group = allGroupData[activeGroup];
+            const teamIndex = group.standing.findIndex(t => t.equipo === teamToDelete);
+            
+            if (teamIndex > -1) {
+                group.standing.splice(teamIndex, 1);
+                showMessage(messageContainer, `Equipo "${teamToDelete}" eliminado con éxito.`, 'success');
+                
+                // Actualiza los selects y la tabla
+                showTab('standing');
+                renderFormSelects();
+            } else {
+                showMessage(messageContainer, 'El equipo seleccionado no existe.', 'error');
+            }
+        }
+        
+        function renameTeam(event) {
+            event.preventDefault();
+            const renameTeamSelect = document.getElementById('rename-team-select');
+            const newNameInput = document.getElementById('new-rename-name');
+            
+            const oldName = renameTeamSelect.value;
+            const newName = newNameInput.value.trim();
+            const messageContainer = document.getElementById('rename-team-message');
+            
+            if (!oldName || !newName) {
+                showMessage(messageContainer, 'Por favor, selecciona un equipo e ingresa un nuevo nombre.', 'error');
+                return;
+            }
+            
+            const group = allGroupData[activeGroup];
+            const teamToRename = group.standing.find(t => t.equipo === oldName);
+            const teamExists = group.standing.some(t => t.equipo.toLowerCase() === newName.toLowerCase());
+            
+            if (teamExists) {
+                showMessage(messageContainer, 'Ya existe un equipo con ese nombre.', 'error');
+                return;
+            }
+            
+            if (teamToRename) {
+                teamToRename.equipo = newName;
+                teamToRename.logo = newName.charAt(0).toUpperCase();
+                
+                // También actualiza los resultados si el equipo aparece ahí
+                group.results = group.results.map(result => {
+                    return result.replace(new RegExp(`\\b${oldName}\\b`, 'g'), newName);
+                });
+                
+                showMessage(messageContainer, `El equipo "${oldName}" ahora se llama "${newName}".`, 'success');
+                newNameInput.value = '';
+                
+                // Actualiza los selects y la tabla
+                showTab('standing');
+                renderFormSelects();
+            } else {
+                showMessage(messageContainer, 'El equipo seleccionado no se encontró.', 'error');
+            }
+        }
+        
+        // --- Nuevas funciones para gestionar líderes ---
+        function addLeader(type, event) {
+            event.preventDefault();
+            const nameInput = document.getElementById(`new-${type.replace('Leaders', '')}-name`);
+            const valueInput = document.getElementById(`new-${type.replace('Leaders', '')}-value`);
+            const messageContainer = document.getElementById(`add-${type.replace('Leaders', '')}-message`);
+            
+            const name = nameInput.value.trim();
+            const value = valueInput.value.trim();
+            
+            if (!name || !value) {
+                showMessage(messageContainer, 'Por favor, ingresa el nombre y el valor.', 'error');
+                return;
+            }
+            
+            const group = allGroupData[activeGroup];
+            const leaderExists = group[type].some(l => l.name.toLowerCase() === name.toLowerCase());
+
+            if (leaderExists) {
+                showMessage(messageContainer, 'Este líder ya existe.', 'error');
+                return;
+            }
+
+            group[type].push({ name: name, value: value });
+            showMessage(messageContainer, `Líder "${name}" agregado con éxito.`, 'success');
+            nameInput.value = '';
+            valueInput.value = '';
+            
+            renderFormSelects(); // Actualiza los select de eliminación
+            showTab(type.replace('Leaders', '-leaders'));
+        }
+
+        function deleteLeader(type, event) {
+            event.preventDefault();
+            const deleteSelect = document.getElementById(`delete-${type.replace('Leaders', '')}-select`);
+            const leaderToDelete = deleteSelect.value;
+            const messageContainer = document.getElementById(`delete-${type.replace('Leaders', '')}-message`);
+
+            if (!leaderToDelete) {
+                showMessage(messageContainer, 'Por favor, selecciona un líder para eliminar.', 'error');
+                return;
+            }
+
+            const group = allGroupData[activeGroup];
+            const leaderIndex = group[type].findIndex(l => l.name === leaderToDelete);
+            
+            if (leaderIndex > -1) {
+                group[type].splice(leaderIndex, 1);
+                showMessage(messageContainer, `Líder "${leaderToDelete}" eliminado con éxito.`, 'success');
+                
+                renderFormSelects(); // Actualiza los select de eliminación
+                showTab(type.replace('Leaders', '-leaders'));
+            } else {
+                showMessage(messageContainer, 'El líder seleccionado no se encontró.', 'error');
+            }
+        }
+        
+        // --- Fin de las nuevas funciones ---
+
+        function showMessage(container, message, type) {
+            container.innerHTML = message;
+            container.className = `notification-message ${type}`;
+            setTimeout(() => {
+                container.innerHTML = '';
+                container.className = '';
+            }, 5000);
+        }
+        
+        // --- Funciones para renderizar el contenido de las pestañas ---
+
+        function renderStanding(groupName) {
+            const group = allGroupData[groupName];
+            if (!group || group.standing.length === 0) {
+                document.getElementById('stats-container').innerHTML = `<p>No hay equipos registrados para esta temporada.</p>`;
+                return;
+            }
+
+            const previousStandingCopy = JSON.parse(JSON.stringify(group.previousStanding));
+            
+            // Ordena los equipos para la visualización final
+            const sortedStanding = [...group.standing].sort((a, b) => {
+                if (b.ganados !== a.ganados) {
+                    return b.ganados - a.ganados;
+                }
+                const diffA = a.carrerasFavor - a.carrerasContra;
+                const diffB = b.carrerasFavor - b.carrerasContra;
+                if (diffB !== diffA) {
+                    return diffB - diffA;
+                }
+                return a.perdidos - b.perdidos;
+            });
+
+            const tableHtml = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Equipo</th>
+                            <th scope="col">J</th>
+                            <th scope="col">G</th>
+                            <th scope="col">E</th>
+                            <th scope="col">P</th>
+                            <th scope="col">CF</th>
+                            <th scope="col">CC</th>
+                            <th scope="col">DIF</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sortedStanding.map((team, newIndex) => {
+                            const oldIndex = previousStandingCopy.findIndex(t => t.equipo === team.equipo);
+                            let indicatorHtml = '';
+                            if (oldIndex !== -1) { // Solo muestra el indicador si hay un registro previo
+                                const positionChange = oldIndex - newIndex;
+                                if (positionChange > 0) {
+                                    indicatorHtml = `<span class="position-indicator up">▲+${positionChange}</span>`;
+                                } else if (positionChange < 0) {
+                                    indicatorHtml = `<span class="position-indicator down">▼${Math.abs(positionChange)}</span>`;
+                                } else {
+                                    indicatorHtml = `<span class="position-indicator same">=</span>`;
+                                }
+                            }
+                            
+                            return `
+                                <tr>
+                                    <td class="team-cell">
+                                        <!-- Imagen de placeholder para el logo del equipo -->
+                                        <img class="team-logo" src="https://placehold.co/40x40/E5E7EB/4B5563?text=${team.logo}" alt="Logo de ${team.equipo}">
+                                        <span>${team.equipo}</span> ${indicatorHtml}
+                                    </td>
+                                    <td>${team.ganados + team.perdidos + team.empatados}</td>
+                                    <td>${team.ganados}</td>
+                                    <td>${team.empatados}</td>
+                                    <td>${team.perdidos}</td>
+                                    <td>${team.carrerasFavor}</td>
+                                    <td>${team.carrerasContra}</td>
+                                    <td>${team.carrerasFavor - team.carrerasContra}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('stats-container').innerHTML = tableHtml;
+        }
+
+        // --- FUNCIÓN ACTUALIZADA PARA RENDERIZAR LOS RESULTADOS ---
+        function renderResults(groupName) {
+            const group = allGroupData[groupName];
+            const statsContainer = document.getElementById('stats-container');
+            if (!group) return;
+            
+            // Limpiar formularios
+            document.getElementById('forms-container').innerHTML = '';
+
+            // Construye el HTML del menú desplegable y un contenedor para los resultados
+            let htmlContent = `
+                <div id="results-select-container">
+                    <label for="team-select">Selecciona un equipo para ver sus resultados:</label>
+                    <select id="team-select">
+                        <option value="" disabled selected>-- Selecciona un equipo --</option>
+                        ${group.standing.map(team => `<option value="${team.equipo}">${team.equipo}</option>`).join('')}
+                    </select>
+                </div>
+                <div id="team-results-display">
+                    <p class="mt-4">Selecciona un equipo para ver los resultados de sus partidos.</p>
+                </div>
+            `;
+            statsContainer.innerHTML = htmlContent;
+
+            // Agrega el "event listener" al menú desplegable
+            document.getElementById('team-select').addEventListener('change', (e) => {
+                const selectedTeam = e.target.value;
+                const resultsDisplay = document.getElementById('team-results-display');
+                resultsDisplay.innerHTML = ''; // Limpia el contenedor
+
+                if (selectedTeam) {
+                    const filteredResults = group.results.filter(result => 
+                        result.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(selectedTeam.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())
+                    );
+                    
+                    if (filteredResults.length > 0) {
+                        const resultsListHtml = `
+                            <ul class="results-list">
+                                ${filteredResults.map(result => `<li>${result}</li>`).join('')}
+                            </ul>
+                        `;
+                        resultsDisplay.innerHTML = resultsListHtml;
+                    } else {
+                        resultsDisplay.innerHTML = `<p class="mt-4">No hay resultados registrados para el equipo seleccionado.</p>`;
+                    }
+                }
+            });
+        }
+        // --- FIN DE LA FUNCIÓN ACTUALIZADA ---
+
+
+        function renderLeaders(groupName, leaderType) {
+            const group = allGroupData[groupName];
+            if (!group || !group[leaderType]) return;
+            
+            // Limpiar formularios cuando se cambia de pestaña
+            document.getElementById('forms-container').innerHTML = '';
+
+            const leaders = group[leaderType];
+            const listHtml = `
+                <ul class="leader-list">
+                    ${leaders.map((leader, index) => `
+                        <li>
+                            <i class="fas fa-award" style="color: #f1c40f; margin-right: 10px;"></i>
+                            ${index + 1}. ${leader.name} - ${leader.value}
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+            document.getElementById('stats-container').innerHTML = listHtml;
+        }
+
+        function renderGroupLeader(groupName, activeTabId) {
+            const group = allGroupData[groupName];
+            const leaderSection = document.getElementById('group-leader-section');
+            if (!group || !leaderSection) return;
+            
+            // Restablecer la visualización por defecto
+            leaderSection.style.display = 'flex';
+            leaderSection.innerHTML = '';
+
+            if (activeTabId === 'standing') {
+                const sortedStanding = [...group.standing].sort((a, b) => {
+                    if (b.ganados !== a.ganados) return b.ganados - a.ganados;
+                    const diffA = a.carrerasFavor - a.carrerasContra;
+                    const diffB = b.carrerasFavor - b.carrerasContra;
+                    return diffB - diffA;
+                });
+
+                const leaderTitleContainer = document.createElement('div');
+                leaderTitleContainer.className = 'leader-title-container';
+                leaderTitleContainer.innerHTML = `
+                    <i class="fas fa-trophy leader-icon" style="color: #f1c40f;"></i>
+                    <h3>Líder del Grupo:</h3>
+                `;
+                leaderSection.appendChild(leaderTitleContainer);
+                
+                if (sortedStanding.length === 0) {
+                    const messageContainer = document.createElement('div');
+                    messageContainer.innerHTML = `<p>No hay equipos aún.</p>`;
+                    leaderSection.appendChild(messageContainer);
+                    return;
+                }
+                
+                const leadersWithSameWins = sortedStanding.filter(team => team.ganados === sortedStanding[0].ganados);
+                const numTied = leadersWithSameWins.length;
+
+                // --- Lógica actualizada para el líder de grupo ---
+                if (numTied >= 3) {
+                    const tiedMessageContainer = document.createElement('div');
+                    tiedMessageContainer.className = 'tied-message-container';
+                    tiedMessageContainer.innerHTML = `<p class="tied-message">${numTied} equipos empatados</p>`;
+                    leaderSection.appendChild(tiedMessageContainer);
+                } else if (numTied === 2) {
+                    const tiedMessageContainer = document.createElement('div');
+                    tiedMessageContainer.className = 'tied-message-container';
+                    tiedMessageContainer.innerHTML = `<p class="tied-message">Empate</p>`;
+                    leaderSection.appendChild(tiedMessageContainer);
+
+                    leadersWithSameWins.forEach(leader => {
+                        const leaderInfo = document.createElement('div');
+                        leaderInfo.className = 'leader-info';
+                        leaderInfo.innerHTML = `
+                            <div class="leader-logo">${leader.logo}</div>
+                            <p class="leader-team-name">${leader.equipo}</p>
+                        `;
+                        leaderSection.appendChild(leaderInfo);
+                    });
+                } else {
+                    const leader = sortedStanding[0];
+                    const leaderInfo = document.createElement('div');
+                    leaderInfo.className = 'leader-info';
+                    leaderInfo.innerHTML = `
+                        <div class="leader-logo">${leader.logo}</div>
+                        <p class="leader-team-name">${leader.equipo}</p>
+                    `;
+                    leaderSection.appendChild(leaderInfo);
+                }
+            } else if (activeTabId === 'results' || activeTabId === 'admin') {
+                // No mostrar el líder en la vista de resultados o administración
+                leaderSection.style.display = 'none';
+            } else {
+                let leaderData, title;
+                if (activeTabId === 'avg-leaders' && group.avgLeaders.length > 0) {
+                    leaderData = group.avgLeaders[0];
+                    title = "Líder de AVG:";
+                } else if (activeTabId === 'hr-leaders' && group.hrLeaders.length > 0) {
+                    leaderData = group.hrLeaders[0];
+                    title = "Líder de HR:";
+                } else if (activeTabId === 'pitching-leaders' && group.pitchingLeaders.length > 0) {
+                    leaderData = group.pitchingLeaders[0];
+                    title = "Líder de Pitcheo:";
+                }
+
+                if (leaderData) {
+                    const leaderTitleContainer = document.createElement('div');
+                    leaderTitleContainer.className = 'leader-title-container';
+                    leaderTitleContainer.innerHTML = `
+                        <i class="fas fa-medal leader-icon" style="color: #f1c40f;"></i>
+                        <h3>${title}</h3>
+                    `;
+                    leaderSection.appendChild(leaderTitleContainer);
+
+                    const leaderInfo = document.createElement('div');
+                    leaderInfo.className = 'leader-info';
+                    leaderInfo.innerHTML = `
+                        <p class="leader-team-name">${leaderData.name}</p>
+                        <p>${leaderData.value}</p>
+                    `;
+                    leaderSection.appendChild(leaderInfo);
+                }
+            }
+        }
+        
+        // --- Lógica para el modal de la contraseña ---
+        const passwordModal = document.getElementById('password-modal-overlay');
+        const passwordInput = document.getElementById('password-input');
+        const modalMessage = document.getElementById('modal-message');
+        const okButton = document.getElementById('modal-ok-button');
+        const cancelButton = document.getElementById('modal-cancel-button');
+
+        function showPasswordModal() {
+            passwordModal.style.display = 'flex';
+            passwordInput.value = '';
+            modalMessage.textContent = '';
+        }
+
+        okButton.onclick = function() {
+            if (passwordInput.value === adminPassword) {
+                authenticated = true;
+                passwordModal.style.display = 'none';
+                showTab('admin');
+            } else {
+                modalMessage.textContent = 'Contraseña incorrecta. Inténtalo de nuevo.';
+                passwordInput.value = '';
+            }
+        };
+
+        cancelButton.onclick = function() {
+            passwordModal.style.display = 'none';
+        };
+
+        // --- Función para cambiar de pestaña (la lógica principal) ---
+        function showTab(tabId) {
+            const statsContainer = document.getElementById('stats-container');
+            const formsContainer = document.getElementById('forms-container');
+
+            statsContainer.innerHTML = '';
+            formsContainer.innerHTML = '';
+            
+            // Remueve la clase 'active' de todos los botones de pestaña
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Lógica para mostrar la pestaña correcta
+            if (tabId === 'admin' && authenticated) {
+                formsContainer.style.display = 'grid';
+                renderAdminForms();
+            } else if (tabId === 'results') {
+                formsContainer.style.display = 'none';
+                renderResults(activeGroup);
+            } else if (tabId === 'standing') {
+                formsContainer.style.display = 'none';
+                renderStanding(activeGroup);
+            } else if (tabId === 'avg-leaders') {
+                formsContainer.style.display = 'none';
+                renderLeaders(activeGroup, 'avgLeaders');
+            } else if (tabId === 'hr-leaders') {
+                formsContainer.style.display = 'none';
+                renderLeaders(activeGroup, 'hrLeaders');
+            } else if (tabId === 'pitching-leaders') {
+                formsContainer.style.display = 'none';
+                renderLeaders(activeGroup, 'pitchingLeaders');
+            }
+
+            // Agrega la clase 'active' al botón de la pestaña seleccionada
+            const selectedButton = document.querySelector(`.tab-button[onclick="showTab('${tabId}')"]`);
+            if (selectedButton) {
+                selectedButton.classList.add('active');
+            }
+            
+            // Renderiza el líder del grupo o lo oculta si no es necesario
+            renderGroupLeader(activeGroup, tabId);
+        }
+        
+        function loadGroupData(element) {
+            const groupName = element.getAttribute('data-group');
+            if (activeGroup === groupName) return;
+
+            activeGroup = groupName;
+
+            document.querySelector('.group-link.active').classList.remove('active');
+            element.classList.add('active');
+            
+            // Obtiene la pestaña activa actual y la recarga para el nuevo grupo
+            const currentActiveTabButton = document.querySelector('.tab-button.active');
+            if (currentActiveTabButton) {
+                const currentActiveTabId = currentActiveTabButton.getAttribute('onclick').match(/showTab\('(.*)'\)/)?.[1];
+                if (currentActiveTabId) {
+                    showTab(currentActiveTabId);
+                }
+            } else {
+                 showTab('standing'); // Muestra la tabla general por defecto si no hay pestaña activa
+            }
+        }
+
+        // Función principal para procesar todos los resultados de la liga
+        function processAllResults() {
+            // Reiniciar todos los datos de cada grupo
+            for (const groupName in allGroupData) {
+                if (allGroupData.hasOwnProperty(groupName)) {
+                    allGroupData[groupName].standing.forEach(team => {
+                        team.ganados = 0;
+                        team.empatados = 0;
+                        team.perdidos = 0;
+                        team.carrerasFavor = 0;
+                        team.carrerasContra = 0;
+                    });
+                    allGroupData[groupName].results = [];
+                }
+            }
+
+            // Guardar el estado actual como la clasificación "anterior"
+            for (const groupName in allGroupData) {
+                if (allGroupData.hasOwnProperty(groupName)) {
+                    const group = allGroupData[groupName];
+                    group.previousStanding = JSON.parse(JSON.stringify(group.standing));
+                }
+            }
+
+            // --- RESULTADOS INICIALES PARA GRUPOS QUE NO SE RESETEARON ---
+            // Grupo A+
+            updateStandingWithResult("Grupo A+", "Lobos 7-3 Leones");
+            updateStandingWithResult("Grupo A+", "Jaguares 6-2 Lobos");
+            updateStandingWithResult("Grupo A+", "Leones 4-4 Jaguares");
+
+            // Para el "Grupo B"
+            updateStandingWithResult("Grupo B", "Linces 5-0 Panteras");
+            updateStandingWithResult("Grupo B", "Raptors 8-10 Linces");
+            updateStandingWithResult("Grupo B", "Panteras 4-4 Raptors");
+
+            // Para el "Grupo C"
+            updateStandingWithResult("Grupo C", "Tiburones 8-4 Orcas");
+            updateStandingWithResult("Grupo C", "Delfines 5-0 Orcas");
+            updateStandingWithResult("Grupo C", "Delfines 7-0 Tiburones");
+
+            // Para el "Grupo Femenil B"
+            updateStandingWithResult("Grupo Femenil B", "Valkirias 12-8 Amazonas");
+            updateStandingWithResult("Grupo Femenil B", "Guerreras 5-4 Valkirias");
+            // --- FIN DE LA SECCIÓN DE RESULTADOS POR GRUPO ---
+        }
+
+        // Cargar los datos al cargar la página
+        window.onload = function() {
+            processAllResults();
+            saveCurrentVersion(); // Guarda una versión inicial al cargar la página
+            showTab('standing'); // Muestra la tabla general por defecto
+        }
+    </script>
+</body>
+</html>
